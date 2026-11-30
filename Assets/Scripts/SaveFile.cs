@@ -1,11 +1,21 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using UnityEngine;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 public class SaveFile : MonoBehaviour
 {
+    private sealed class SaveCacheEntry
+    {
+        public DateTime LastWriteUtc;
+        public JObject Data;
+    }
+
+    private readonly Dictionary<string, SaveCacheEntry> cache =
+        new Dictionary<string, SaveCacheEntry>();
+
     public string GUPath = "";
     public string SaveDirectory = "";
 
@@ -91,6 +101,12 @@ public class SaveFile : MonoBehaviour
         }
 
         File.Move(tempPath, purePath);
+
+        cache[purePath] = new SaveCacheEntry
+        {
+            LastWriteUtc = File.GetLastWriteTimeUtc(purePath),
+            Data = data
+        };
     }
 
     public string Load(string path, string varName)
@@ -99,9 +115,24 @@ public class SaveFile : MonoBehaviour
         {
             string purePath = GetSavePath(path);
             if (!File.Exists(purePath))
+            {
+                cache.Remove(purePath);
                 return "";
+            }
 
-            JObject data = JObject.Parse(File.ReadAllText(purePath));
+            DateTime lastWrite = File.GetLastWriteTimeUtc(purePath);
+            SaveCacheEntry entry;
+            if (!cache.TryGetValue(purePath, out entry) || entry.LastWriteUtc != lastWrite)
+            {
+                entry = new SaveCacheEntry
+                {
+                    LastWriteUtc = lastWrite,
+                    Data = JObject.Parse(File.ReadAllText(purePath))
+                };
+                cache[purePath] = entry;
+            }
+
+            JObject data = entry.Data;
             JToken value = data[varName];
 
             if (value == null || value.Type == JTokenType.Null)
