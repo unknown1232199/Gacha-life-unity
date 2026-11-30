@@ -17,4 +17,4 @@ Save data is stored below `Application.persistentDataPath`. On Android this is t
 
 ## Current limitations
 
-The first Android pass focuses on booting, touch input, save compatibility, and runtime stability. Wi-Fi save transfer, file-manager integration, and full UI layout adaptation still require device testing and follow-up work.
+The first Android pass focuses on booting, touch input, save compatibility, and runtime stability. The Wi-Fi transfer server uses plain HTTP on the local network and has no authentication, so only start it on a trusted private Wi-Fi network and stop it after transferring.\n\nThe original menu references `Life` and `Studio` scenes that are not present in this repository. Navigation now avoids throwing a scene-load exception, but those two game areas still need to be implemented or restored. File-manager integration and full UI layout adaptation still require device testing and follow-up work.
