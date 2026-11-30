@@ -104,7 +104,14 @@ public class SceneFunctions : MonoBehaviour
                 if (sprite != null)
                     sprite.color = new Color(0, 0, 0, 1);
                 if (scene.name == "MainMenu" && Saves.Load("Options.dat", "PreloadImages") == "true")
+                {
+#if !UNITY_ANDROID
                     Resources.LoadAll<Texture2D>("Assets/Backgrounds");
+#else
+                    if (SystemInfo.systemMemorySize > 6144)
+                        Resources.LoadAll<Texture2D>("Assets/Backgrounds");
+#endif
+                }
                 StartCoroutine(FadeIn());
                 break;
         }
