@@ -44,6 +44,7 @@ public static class AndroidBuildTools
         }
 
         PlayerSettings.Android.forceInternetPermission = true;
+        PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures =
             AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
 
