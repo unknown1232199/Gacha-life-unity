@@ -1,21 +1,25 @@
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
 using System.IO;
+using UnityEngine;
 
 public class BodyManager : MonoBehaviour
 {
-    // Start is called before the first frame update
     void Start()
     {
-        string path = "Assets/Code/BodyOffset.txt";
-        StreamReader reader = new StreamReader(path);
-        Debug.Log(reader.ReadToEnd());
-    }
+        TextAsset offsets = Resources.Load<TextAsset>("BodyOffset");
+        if (offsets != null)
+        {
+            Debug.Log(offsets.text);
+            return;
+        }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
+#if UNITY_EDITOR
+        string editorPath = Path.Combine(Application.dataPath, "Code", "BodyOffset.txt");
+        if (File.Exists(editorPath))
+            Debug.Log(File.ReadAllText(editorPath));
+        else
+            Debug.LogWarning("BodyOffset.txt was not found. Body offsets will use their defaults.");
+#else
+        Debug.LogWarning("BodyOffset.txt is not included in Resources. Body offsets will use their defaults.");
+#endif
     }
 }
