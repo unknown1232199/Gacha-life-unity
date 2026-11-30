@@ -2,6 +2,19 @@ using UnityEngine;
 
 public class AndroidRuntimeSettings : MonoBehaviour
 {
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void Initialize()
+    {
+#if UNITY_ANDROID
+        if (FindObjectOfType<AndroidRuntimeSettings>() != null)
+            return;
+
+        GameObject settings = new GameObject("AndroidRuntimeSettings");
+        DontDestroyOnLoad(settings);
+        settings.AddComponent<AndroidRuntimeSettings>();
+#endif
+    }
+
     void Awake()
     {
 #if UNITY_ANDROID
@@ -10,8 +23,6 @@ public class AndroidRuntimeSettings : MonoBehaviour
         Input.multiTouchEnabled = true;
         Screen.sleepTimeout = SleepTimeout.SystemSetting;
 
-        // Keep the default profile on larger devices and use the lightweight
-        // profile on phones with 4 GB of system memory or less.
         int qualityLevel = SystemInfo.systemMemorySize <= 4096 ? 1 : 2;
         QualitySettings.SetQualityLevel(qualityLevel, true);
 #endif
