@@ -48,6 +48,7 @@ public static class AndroidBuildTools
         PlayerSettings.Android.targetArchitectures =
             AndroidArchitecture.ARMv7 | AndroidArchitecture.ARM64;
 
+        AndroidAssetOptimization.OptimizeMusicMemory();
         EditorUserBuildSettings.buildAppBundle = false;
         Directory.CreateDirectory(Path.GetDirectoryName(OutputPath));
 
