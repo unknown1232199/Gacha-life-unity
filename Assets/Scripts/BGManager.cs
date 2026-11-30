@@ -1,31 +1,90 @@
 using System;
-using System.Linq;
 using System.IO;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class BGManager : MonoBehaviour
 {
-    SpriteRenderer m_SpriteRenderer;
+    private SpriteRenderer spriteRenderer;
+    private string studioFilePath;
+    private DateTime lastWriteTimeUtc = DateTime.MinValue;
+    private float nextCheckTime;
+
     void Start()
     {
-        m_SpriteRenderer = GetComponent<SpriteRenderer>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+
+        GameObject fileObject = GameObject.Find("File");
+        if (fileObject == null)
+        {
+            Debug.LogError("BGManager: SaveFile object was not found.");
+            enabled = false;
+            return;
+        }
+
+        SaveFile saves = fileObject.GetComponent<SaveFile>();
+        studioFilePath = Path.Combine(saves.GUPath, "CurrentStudio", "Current.oc");
+        RefreshBackground(true);
     }
 
-    // Update is called once per frame
     void Update()
     {
-        foreach (string line in System.IO.File.ReadLines(Path.Combine(Path.Combine(Path.Combine(Environment.GetFolderPath( Environment.SpecialFolder.ApplicationData), "GachaUnity"), "CurrentStudio"), "Current.oc")))
+        if (Time.unscaledTime < nextCheckTime)
+            return;
+
+        nextCheckTime = Time.unscaledTime + 0.5f;
+        RefreshBackground(false);
+    }
+
+    void RefreshBackground(bool force)
+    {
+        if (spriteRenderer == null || string.IsNullOrEmpty(studioFilePath) ||
+            !File.Exists(studioFilePath))
+            return;
+
+        DateTime writeTime;
+        try
         {
-            var ValueIn = line.Substring(0, line.IndexOf(" "));
-            if (ValueIn == "BG")
+            writeTime = File.GetLastWriteTimeUtc(studioFilePath);
+        }
+        catch (IOException ex)
+        {
+            Debug.LogWarning("BGManager: Could not inspect studio data: " + ex.Message);
+            return;
+        }
+
+        if (!force && writeTime == lastWriteTimeUtc)
+            return;
+
+        lastWriteTimeUtc = writeTime;
+
+        try
+        {
+            foreach (string line in File.ReadLines(studioFilePath))
             {
-                var ValueS = line.Substring(4, line.IndexOf(" "));
-                var Value = String.Concat(ValueS.Where(c => !Char.IsWhiteSpace(c)));
-                string bgname = ValueIn + Value;
-                m_SpriteRenderer.sprite = Resources.Load<Sprite>("Backgrounds/" + bgname);
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+
+                string[] parts = line.Trim().Split(new char[] { ' ', '\t', '=', ':' },
+                    StringSplitOptions.RemoveEmptyEntries);
+
+                if (parts.Length < 2 || !string.Equals(parts[0], "BG", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string backgroundId = parts[parts.Length - 1];
+                string resourceName = "Backgrounds/BG" + backgroundId;
+                Sprite background = Resources.Load<Sprite>(resourceName);
+
+                if (background != null)
+                    spriteRenderer.sprite = background;
+                else
+                    Debug.LogWarning("BGManager: Background resource not found: " + resourceName);
+
+                break;
             }
+        }
+        catch (IOException ex)
+        {
+            Debug.LogWarning("BGManager: Could not read studio data: " + ex.Message);
         }
     }
 }
