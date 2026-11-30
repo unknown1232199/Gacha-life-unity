@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Events;
@@ -7,50 +5,148 @@ using UnityEngine.Events;
 public class Options : MonoBehaviour
 {
     public bool toggle;
-
-    public string toggleOnValue; //I tried to hide these in the inspector if toggle was false, but I think you need editor scripts for that.
+    public string toggleOnValue;
     public string toggleOffValue;
-
     public bool buttonName = true;
     public UnityEvent ClickAction;
+
+    SaveFile GetSaves()
+    {
+        GameObject fileObject = GameObject.Find("File");
+        return fileObject != null ? fileObject.GetComponent<SaveFile>() : null;
+    }
+
     void updateText()
     {
-        if (toggle) {
-            if (GameObject.Find("File").GetComponent<SaveFile>().Load("PlayerData.dat", transform.name) == "")
-                GameObject.Find("File").GetComponent<SaveFile>().Save("PlayerData.dat", transform.name, "false");
-            string textValue = GameObject.Find("File").GetComponent<SaveFile>().Load("PlayerData.dat", transform.name)=="false" ? toggleOffValue : toggleOnValue;
-            Debug.Log(textValue);
-            transform.Find("Text").GetComponent<Text>().text = transform.name+"\n"+textValue; //Add horizontal line
-            if (GameObject.Find("File").GetComponent<SaveFile>().Load("PlayerData.dat", transform.name)=="false")
-                gameObject.GetComponent<Image>().sprite = Resources.Load<Sprite>("OptionOff");
-            else gameObject.GetComponent<Image>().sprite = Resources.Load<Sprite>("OptionOn");
-        } else if (buttonName) transform.Find("Text").GetComponent<Text>().text = transform.name;
-        else transform.Find("Text").GetComponent<Text>().text = "";
-    }
-    void Start() { updateText(); }
+        SaveFile saves = GetSaves();
+        if (toggle && saves != null)
+        {
+            string value = saves.Load("PlayerData.dat", transform.name);
+            if (string.IsNullOrEmpty(value))
+            {
+                value = "false";
+                saves.Save("PlayerData.dat", transform.name, value);
+            }
 
-    public void Click() {
-        if (toggle) {
-            if (GameObject.Find("File").GetComponent<SaveFile>().Load("PlayerData.dat", transform.name) == "")
-                GameObject.Find("File").GetComponent<SaveFile>().Save("PlayerData.dat", transform.name, "false");
-            GameObject.Find("File").GetComponent<SaveFile>().Save("PlayerData.dat", transform.name,
-                GameObject.Find("File").GetComponent<SaveFile>().Load("PlayerData.dat", transform.name)=="false"?"true":"false"
-            );
+            string textValue = value == "false" ? toggleOffValue : toggleOnValue;
+            Transform labelTransform = transform.Find("Text");
+            Text label = labelTransform != null ? labelTransform.GetComponent<Text>() : null;
+            if (label != null)
+                label.text = transform.name + "\n" + textValue;
+
+            Image image = GetComponent<Image>();
+            if (image != null)
+                image.sprite = Resources.Load<Sprite>(value == "false" ? "OptionOff" : "OptionOn");
+        }
+        else if (buttonName)
+        {
+            Transform labelTransform = transform.Find("Text");
+            Text label = labelTransform != null ? labelTransform.GetComponent<Text>() : null;
+            if (label != null)
+                label.text = transform.name;
+        }
+        else
+        {
+            Transform labelTransform = transform.Find("Text");
+            Text label = labelTransform != null ? labelTransform.GetComponent<Text>() : null;
+            if (label != null)
+                label.text = "";
+        }
+    }
+
+    void Start()
+    {
+        updateText();
+    }
+
+    public void Click()
+    {
+        if (toggle)
+        {
+            SaveFile saves = GetSaves();
+            if (saves == null)
+                return;
+
+            string currentValue = saves.Load("PlayerData.dat", transform.name);
+            string nextValue = currentValue == "true" ? "false" : "true";
+            saves.Save("PlayerData.dat", transform.name, nextValue);
             updateText();
-        } else ClickAction.Invoke();
+        }
+        else if (ClickAction != null)
+            ClickAction.Invoke();
     }
-    public void ToggleFullscreen() {
+
+    public void ToggleFullscreen()
+    {
+#if UNITY_ANDROID || UNITY_IOS
+        Screen.fullScreen = true;
+#else
         Screen.fullScreen = !Screen.fullScreen;
+#endif
     }
-    public void openTransfer() { GameObject.Find("Menus/Transfer").GetComponent<Canvas>().enabled = true; }
-    public void closeTransfer() { GameObject.Find("Menus/Transfer").GetComponent<Canvas>().enabled = false; }
-    public void openCredits() { GameObject.Find("Menus/Credits").GetComponent<Canvas>().enabled = true; }
-    public void closeCredits() { GameObject.Find("Menus/Credits").GetComponent<Canvas>().enabled = false; }
-    public void openMusic() { GameObject.Find("Menus/CreditsMusic").GetComponent<Canvas>().enabled = true; }
-    public void closeMusic() { GameObject.Find("Menus/CreditsMusic").GetComponent<Canvas>().enabled = false; }
-    public void openNpc() { GameObject.Find("Menus/CreditsMusic").GetComponent<Canvas>().enabled = true; }
-    public void closeNpc() { GameObject.Find("Menus/CreditsMusic").GetComponent<Canvas>().enabled = false; }
-    public void openSaves() {
-        System.Diagnostics.Process.Start("explorer.exe","/select,"+GameObject.Find("File").GetComponent<SaveFile>().SaveDirectory);
+
+    public void openTransfer()
+    {
+        GameObject menu = GameObject.Find("Menus/Transfer");
+        if (menu != null)
+            menu.GetComponent<Canvas>().enabled = true;
+    }
+
+    public void closeTransfer()
+    {
+        GameObject menu = GameObject.Find("Menus/Transfer");
+        if (menu != null)
+            menu.GetComponent<Canvas>().enabled = false;
+    }
+
+    public void openCredits()
+    {
+        GameObject menu = GameObject.Find("Menus/Credits");
+        if (menu != null)
+            menu.GetComponent<Canvas>().enabled = true;
+    }
+
+    public void closeCredits()
+    {
+        GameObject menu = GameObject.Find("Menus/Credits");
+        if (menu != null)
+            menu.GetComponent<Canvas>().enabled = false;
+    }
+
+    public void openMusic()
+    {
+        GameObject menu = GameObject.Find("Menus/CreditsMusic");
+        if (menu != null)
+            menu.GetComponent<Canvas>().enabled = true;
+    }
+
+    public void closeMusic()
+    {
+        GameObject menu = GameObject.Find("Menus/CreditsMusic");
+        if (menu != null)
+            menu.GetComponent<Canvas>().enabled = false;
+    }
+
+    public void openNpc()
+    {
+        Debug.Log("NPC credits panel is not available in this project build.");
+    }
+
+    public void closeNpc()
+    {
+        Debug.Log("NPC credits panel is not available in this project build.");
+    }
+
+    public void openSaves()
+    {
+        SaveFile saves = GetSaves();
+        if (saves == null)
+            return;
+
+#if UNITY_STANDALONE_WIN
+        System.Diagnostics.Process.Start("explorer.exe", "/select," + saves.SaveDirectory);
+#else
+        Debug.Log("Save files are stored at: " + saves.SaveDirectory);
+#endif
     }
 }
