@@ -1,5 +1,7 @@
 # Gacha Life Unity
 
+Android port setup and build instructions: [ANDROID.md](ANDROID.md).
+
 [![Discord](https://img.shields.io/discord/970635565672308787?label=discord)](https://discord.gg/TtvZRQRX8n) [![Discord](https://img.shields.io/github/downloads/GachaMations/Gacha-life-unity/total)](https://github.com/GachaMations/Gacha-life-unity/releases) [![Forks](https://img.shields.io/github/issues/GachaMations/Gacha-life-unity?style=social)](https://github.com/GachaMations/Gacha-life-unity/issues) [![Forks](https://img.shields.io/github/forks/GachaMations/Gacha-life-unity?style=social)](https://github.com/GachaMations/Gacha-life-unity/pulls) [![YoutubeSubs](https://img.shields.io/youtube/channel/subscribers/UCnvEmmXi13eRws6V7rW-neQ?style=social)](https://youtube.com/channel/UCnvEmmXi13eRws6V7rW-neQ) [![YouTubeViews](https://img.shields.io/youtube/channel/views/UCnvEmmXi13eRws6V7rW-neQ?style=social)](https://youtube.com/channel/UCnvEmmXi13eRws6V7rW-neQ)
 
 Gacha Life Unity  is a project I started back around the start of 2022, in an attempt to recreate Gacha Life (and the newer games) in the Unity game engine.
