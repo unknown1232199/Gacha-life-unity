@@ -86,6 +86,8 @@ public class SceneFunctions : MonoBehaviour
 
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
+        lastBackground = null;
+        lastCharacter = null;
         RefreshScene(scene.name);
 
         switch (scene.name)
