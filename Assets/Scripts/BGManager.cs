@@ -71,7 +71,7 @@ public class BGManager : MonoBehaviour
                     continue;
 
                 string backgroundId = parts[parts.Length - 1];
-                string resourceName = "Backgrounds/BG" + backgroundId;
+                string resourceName = "Assets/Backgrounds/" + backgroundId;
                 Sprite background = Resources.Load<Sprite>(resourceName);
 
                 if (background != null)
