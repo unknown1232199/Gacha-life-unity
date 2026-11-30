@@ -105,13 +105,13 @@ public class DataTransfer : MonoBehaviour
         }
     }
 
-    void HandleRequests()
+    void HandleRequests(TcpListener activeListener)
     {
         while (hostFiles)
         {
             try
             {
-                TcpClient client = listener.AcceptTcpClient();
+                TcpClient client = activeListener.AcceptTcpClient();
                 ThreadPool.QueueUserWorkItem(_ => HandleClient(client));
             }
             catch (SocketException)
@@ -218,11 +218,12 @@ public class DataTransfer : MonoBehaviour
             data = File.ReadAllBytes(zipPath);
             File.Delete(zipPath);
 
-            listener = new TcpListener(IPAddress.Any, port);
-            listener.Start();
+            TcpListener activeListener = new TcpListener(IPAddress.Any, port);
+            activeListener.Start();
+            listener = activeListener;
             hostFiles = true;
 
-            ThreadPool.QueueUserWorkItem(_ => HandleRequests());
+            ThreadPool.QueueUserWorkItem(_ => HandleRequests(activeListener));
 
             string ipAddress = GetLocalIPv4Address();
             SetStatus(ipAddress == "IP NOT FOUND"
